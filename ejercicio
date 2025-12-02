@@ -1,55 +1,97 @@
 import java.util.Scanner;
 
-public class Series_Fibonacci {
+public class Main {
     public static void main(String[] args) {
-        Scanner sc = new Scanner (System.in);
-            int n;
+        Scanner sc = new Scanner(System.in);
 
-            System.out.print("Ingrese n: ");
-            n = sc.nextInt();
+        System.out.print("Ingrese la cantidad de elementos que desea generar: ");
+        int n = sc.nextInt();
 
-            double suma = 0;
+        // Variables para Fibonacci
+        int a = 0, b = 1, fib = 0;
 
-            // Para generar Fibonacci sin arreglos
-            int f1 = 0, f2 = 1, fn = 0;
+        // Variables para primos
+        int posiblePrimo = 2;
+        int contadorPrimos = 0;
 
-            for (int i = 1; i <= n; i++) {
+        int denominador = 1;
 
-                // Generar Fibonacci para el término actual
-                if (i == 1) fn = 0;
-                else if (i == 2) fn = 1;
-                else {
-                    fn = f1 + f2;
-                    f1 = f2;
-                    f2 = fn;
-                }
+        // Variables para el patrón de raíces y potencias
+        int bloque = 1;
+        int cerosEnBloque = 1; // cantidad de potencias sin raíz en el bloque
+        int unosEnBloque = 2;  // cantidad de raíces en el bloque
+        int indexEnBloque = 0;
 
-                double termino = 0;
+        boolean usarRaiz = false;
 
-                // Determinar si este término lleva raíz
-                boolean conRaiz = (i == 2 || i == 3 || (i >= 7 && i <= 10));
+        float sumaTotal = 0f;
 
-                if (conRaiz) {
-                    termino = Math.sqrt((double) fn / i);
-                } else {
-                    // Exponente según la secuencia dada
-                    int exp = 2;
-                    if (i == 4) exp = 7;
-                    if (i == 5) exp = 11;
-                    if (i == 6) exp = 13;
-                    if (i == 11) exp = 31;
-
-                    termino = Math.pow(fn, exp) / i;
-                }
-
-                // Alternancia de signos
-                if (i % 2 == 0) suma -= termino;
-                else suma += termino;
-
-                // Mostrar cada término generado (como pide la consigna)
-                System.out.println("Termino " + i + " = " + termino);
+        for (int i = 0; i < n; i++) {
+            // Calcular Fibonacci
+            if (i == 0) fib = 0;
+            else if (i == 1) fib = 1;
+            else {
+                fib = a + b;
+                a = b;
+                b = fib;
             }
 
-            System.out.println("\nSuma total S = " + suma);
+            // Encontrar el primo en la posición i
+            int primo = 0;
+            while (contadorPrimos <= i) {
+                boolean esPrimo = true;
+                for (int j = 2; j <= Math.sqrt(posiblePrimo); j++) {
+                    if (posiblePrimo % j == 0) {
+                        esPrimo = false;
+                        break;
+                    }
+                }
+                if (esPrimo) {
+                    primo = posiblePrimo;
+                    contadorPrimos++;
+                }
+                posiblePrimo++;
+            }
+
+            // Decidir si usamos raíz o potencia según el patrón
+            if (indexEnBloque < cerosEnBloque) {
+                usarRaiz = false; // potencia
+            } else {
+                usarRaiz = true; // raíz
+            }
+
+            indexEnBloque++;
+
+            // Cuando terminamos el bloque, actualizamos las cantidades para el siguiente
+            if (indexEnBloque >= cerosEnBloque + unosEnBloque) {
+                bloque++;
+                cerosEnBloque += 2;
+                unosEnBloque += 2;
+                indexEnBloque = 0;
+            }
+
+            float resultado;
+
+            if (!usarRaiz) {
+                // Potencia: fib^primo / denominador
+                resultado = (float) (Math.pow(fib, primo) / denominador);
+            } else {
+                // Raíz: sqrt(fib / denominador)
+                resultado = (float) Math.sqrt((float) fib / denominador);
+            }
+
+            // Aplicar signo: si usamos raíz es negativo, si no es positivo
+            if (usarRaiz) {
+                sumaTotal -= resultado;
+                System.out.println((i + 1) + ". - √((" + fib + ")/" + denominador + ") = " + resultado);
+            } else {
+                sumaTotal += resultado;
+                System.out.println((i + 1) + ". + (" + fib + ")^" + primo + " / " + denominador + " = " + resultado);
+            }
+
+            denominador++;
         }
+
+        System.out.println("Sumatoria total = " + sumaTotal);
     }
+}
